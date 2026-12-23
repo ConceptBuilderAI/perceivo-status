@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perceivo status</title>
+<style>
+  :root { color-scheme: light dark; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; --info:#0969da; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+  .banner { padding: .9rem 1rem; border-radius: 8px; color: #fff; font-weight: 600; margin: 1rem 0; }
+  .operational { background: var(--ok); } .degraded, .maintenance { background: var(--warn); }
+  .partial_outage, .major_outage { background: var(--bad); } .unknown { background: #57606a; }
+  ul.c { list-style: none; padding: 0; } ul.c li { display: flex; justify-content: space-between; padding: .5rem 0; border-bottom: 1px solid #8884; }
+  .u { border-left: 3px solid var(--info); padding: .25rem .75rem; margin: .75rem 0; }
+  .muted { opacity: .7; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>Perceivo status</h1>
+<p class="muted">Independent status page, hosted outside Azure.</p>
+<div id="banner" class="banner unknown">Loading status…</div>
+<p id="stamp" style="font-weight:600"></p>
+<ul id="components" class="c"></ul>
+<h2>Updates</h2>
+<div id="updates"><p class="muted">No incidents reported.</p></div>
+<p class="muted">Report a security issue: <a href="mailto:security@perceivo.ai">security@perceivo.ai</a></p>
+<noscript><p>Status data: <a href="status.json">status.json</a></p></noscript>
+<script>
+const LABEL = {operational:"Operational", degraded:"Degraded performance", partial_outage:"Partial outage",
+               major_outage:"Major outage", maintenance:"Maintenance", unknown:"Unknown"};
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; }
+fetch("status.json", {cache: "no-store"}).then(r => r.json()).then(s => {
+  const b = document.getElementById("banner");
+  const dated = !!s.updated_at;
+  b.className = "banner " + (dated && LABEL[s.state] ? s.state : "unknown");
+  b.textContent = dated ? (s.title || LABEL[s.state] || "Status unknown") : "Status unknown (no update time)";
+  const ul = document.getElementById("components");
+  (s.components || []).forEach(c => { const li = el("li", "", ""); li.append(el("span", "", c.name), el("span", "", dated ? (LABEL[c.state] || "Unknown") : "Unknown")); ul.append(li); });
+  const up = document.getElementById("updates");
+  if ((s.updates || []).length) { up.textContent = "";
+    s.updates.slice().sort((a, b) => (b.at || "").localeCompare(a.at || "")).forEach(u => {
+      const d = el("div", "u", ""); d.append(el("strong", "", (u.status || "update") + " — " + (u.at || "")), el("div", "", u.text || "")); up.append(d); }); }
+  document.getElementById("stamp").textContent = "Last updated " + (s.updated_at || "unknown") + " (UTC)";
+}).catch(() => { const b = document.getElementById("banner"); b.className = "banner unknown"; b.textContent = "Status data could not be loaded. Try again shortly."; });
+</script>
+</body>
+</html>
