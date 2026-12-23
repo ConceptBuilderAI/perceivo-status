@@ -1,0 +1,32 @@
+{
+  "state": "unknown",
+  "title": "Status unknown",
+  "updated_at": "",
+  "components": [
+    {
+      "name": "Web app",
+      "state": "unknown"
+    },
+    {
+      "name": "API",
+      "state": "unknown"
+    },
+    {
+      "name": "Run execution",
+      "state": "unknown"
+    },
+    {
+      "name": "Assistant",
+      "state": "unknown"
+    },
+    {
+      "name": "Billing",
+      "state": "unknown"
+    },
+    {
+      "name": "Auth",
+      "state": "unknown"
+    }
+  ],
+  "updates": []
+}
